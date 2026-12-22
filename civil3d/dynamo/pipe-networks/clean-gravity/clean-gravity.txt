@@ -1,0 +1,145 @@
+import clr
+
+clr.AddReference('AcMgd')
+clr.AddReference('AcCoreMgd')
+clr.AddReference('AcDbMgd')
+clr.AddReference('AecBaseMgd')
+clr.AddReference('AeccDbMgd')
+clr.AddReference('System.Windows.Forms')
+
+from Autodesk.AutoCAD.ApplicationServices import Application
+from Autodesk.AutoCAD.DatabaseServices import OpenMode
+from Autodesk.Civil.ApplicationServices import CivilApplication
+from System.Windows.Forms import (Form, MessageBox, DialogResult, MessageBoxButtons,
+                                  MessageBoxDefaultButton, MessageBoxIcon)
+
+TITLE = "Clean Gravity Networks"
+MAX_ROWS = 15
+
+
+class Scope(object):
+    def __init__(self, target):
+        self.target = target
+
+    def __enter__(self):
+        return self.target
+
+    def __exit__(self, exc_type, exc_value, exc_tb):
+        self.target.Dispose()
+        return False
+
+
+def show(text, buttons, icon, default_button):
+    with Scope(Form()) as owner:
+        owner.TopMost = True
+        return MessageBox.Show(owner, text, TITLE, buttons, icon, default_button)
+
+
+def short(ex):
+    return str(ex).split("\n")[0].strip()
+
+
+def listing(title, lines):
+    if not lines:
+        return ""
+    text = "\n\n" + title
+    for line in lines[:MAX_ROWS]:
+        text += "\n  -  " + line
+    if len(lines) > MAX_ROWS:
+        text += "\n  ...  and {} more".format(len(lines) - MAX_ROWS)
+    return text
+
+
+def get_network_ids(civdoc):
+    return civdoc.GetPipeNetworkIds()
+
+
+def count_parts(net):
+    return net.GetPipeIds().Count + net.GetStructureIds().Count
+
+
+def get_status(net, parts):
+    if parts > 0:
+        return "Has parts"
+    if net.IsReferenceObject:
+        return "Not deleted: data shortcut reference"
+    return "Empty"
+
+
+def scan(db, network_ids):
+    report = []
+    empty = []
+    with Scope(db.TransactionManager.StartTransaction()) as t:
+        for net_id in network_ids:
+            row = [str(net_id), None, None]
+            try:
+                net = t.GetObject(net_id, OpenMode.ForRead)
+                row[0] = net.Name
+                row[1] = count_parts(net)
+                row[2] = get_status(net, row[1])
+            except Exception as ex:
+                row[2] = "Not deleted: could not be read, " + short(ex)
+            report.append(row)
+            if row[2] == "Empty":
+                empty.append((net_id, row))
+        t.Commit()
+    return report, empty
+
+
+def delete(db, empty):
+    with Scope(db.TransactionManager.StartTransaction()) as t:
+        for net_id, row in empty:
+            try:
+                t.GetObject(net_id, OpenMode.ForWrite).Erase()
+            except Exception as ex:
+                row[2] = "Not deleted: " + short(ex)
+        t.Commit()
+    for net_id, row in empty:
+        if net_id.IsErased:
+            row[2] = "Deleted"
+        elif row[2] == "Empty":
+            row[2] = "Not deleted: still in the drawing"
+
+
+def finish(headline, report):
+    deleted = [row[0] for row in report if row[2] == "Deleted"]
+    kept = ["{}  ({})".format(row[0], row[2][len("Not deleted: "):])
+            for row in report if row[2].startswith("Not deleted: ")]
+    text = headline + listing("Deleted:", deleted) + listing("Not deleted:", kept)
+    show(text, MessageBoxButtons.OK, MessageBoxIcon.Information, MessageBoxDefaultButton.Button1)
+    return [headline, report]
+
+
+def main():
+    adoc = Application.DocumentManager.MdiActiveDocument
+    db = adoc.Database
+    civdoc = CivilApplication.ActiveDocument
+
+    with Scope(adoc.LockDocument()):
+        report, empty = scan(db, get_network_ids(civdoc))
+
+    scanned = "Gravity networks scanned: {}".format(len(report))
+    if not empty:
+        return finish("Nothing to delete.\n" + scanned, report)
+
+    question = "{}\nEmpty: {}".format(scanned, len(empty))
+    question += listing("Will be deleted:", [row[0] for net_id, row in empty])
+    question += "\n\nDelete now?"
+    answer = show(question, MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
+                  MessageBoxDefaultButton.Button2)
+    if answer != DialogResult.Yes:
+        return ["Cancelled. Nothing was deleted.", report]
+
+    with Scope(adoc.LockDocument()):
+        delete(db, empty)
+
+    count = len([row for net_id, row in empty if row[2] == "Deleted"])
+    return finish("Deleted {} of {} empty networks.\n{}".format(count, len(empty), scanned), report)
+
+
+try:
+    OUT = main()
+except Exception as ex:
+    import traceback
+    OUT = "Error: {}\n\n{}".format(short(ex), traceback.format_exc())
+    show(OUT, MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1)
