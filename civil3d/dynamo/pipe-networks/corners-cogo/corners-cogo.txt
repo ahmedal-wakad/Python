@@ -13,7 +13,6 @@ from Autodesk.AutoCAD.Geometry import Point3d
 from Autodesk.Civil.ApplicationServices import CivilApplication
 
 network_name = IN[0] if len(IN) > 0 else None
-run = IN[1] if len(IN) > 1 else False
 elev_mode = (IN[2] if len(IN) > 2 and IN[2] else "rim").lower()
 
 
@@ -57,9 +56,6 @@ def get_corners(struct):
 
 
 def main():
-    if not run:
-        return "Set IN[1] = True to create the COGO points."
-
     adoc = Application.DocumentManager.MdiActiveDocument
     db = adoc.Database
     civdoc = CivilApplication.ActiveDocument
@@ -76,12 +72,9 @@ def main():
                     st = t.GetObject(st_id, OpenMode.ForRead)
 
                     for tag, pt in get_corners(st):
-                        pid = civdoc.CogoPoints.Add(pt, True)
-                        cogo = t.GetObject(pid, OpenMode.ForWrite)
-                        cogo.RawDescription = "{}_{}".format(st.Name, tag)
                         result.append([st.Name, tag,
                                        round(pt.X, 3), round(pt.Y, 3),
-                                       round(pt.Z, 3), cogo.PointNumber])
+                                       round(pt.Z, 3), "-"])
 
             t.Commit()
 

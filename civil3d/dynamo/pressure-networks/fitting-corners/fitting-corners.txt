@@ -15,7 +15,6 @@ from Autodesk.Civil.ApplicationServices import CivilApplication, CivilDocumentPr
 from Autodesk.Civil.DatabaseServices import PressureFitting
 
 source_in = IN[0] if len(IN) > 0 else ""
-run = IN[1] if len(IN) > 1 else False
 elev_mode = str(IN[2] if len(IN) > 2 and IN[2] else "top").strip().lower()
 name_filter = str(IN[3] if len(IN) > 3 and IN[3] else "").strip().lower()
 
@@ -273,21 +272,11 @@ def main():
                                round(shape["angle"], 3), "OK"])
 
                 for tag, x, y in shape["corners"]:
-                    number = "-"
-                    if run:
-                        point_id = civdoc.CogoPoints.Add(Point3d(x, y, z), True)
-                        cogo = t.GetObject(point_id, OpenMode.ForWrite)
-                        cogo.RawDescription = "{}_{}".format(name, tag)
-                        number = cogo.PointNumber
-                    points.append([name, tag, round(x, 3), round(y, 3), round(z, 3), number])
+                    points.append([name, tag, round(x, 3), round(y, 3), round(z, 3), "-"])
 
             t.Commit()
 
-    if run:
-        headline = "DONE - {} COGO points were created in the drawing.".format(len(points))
-    else:
-        headline = ("PREVIEW ONLY - no COGO points were created. "
-                    "Set IN[1] = True and run again to create {} points.".format(len(points)))
+    headline = "DATA ONLY - {} corner points. Nothing was created in the drawing.".format(len(points))
     summary = "Fittings: {} | Failed: {} | Parts: {}".format(
         len(fittings) - failed, failed,
         ", ".join("{} ({})".format(k, v) for k, v in sorted(parts.items())) or "-")

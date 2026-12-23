@@ -1,4 +1,4 @@
-# `corners-cogo` — Structure Corners → COGO Points
+# `corners-cogo` — داتا أركان الـ Structures
 
 | | |
 |---|---|
@@ -15,7 +15,9 @@
 ## الكود بيعمل إيه
 1. بيقرا كل الـ Structures في Pipe Network معينة، أو في كل الـ networks.
 2. بيحسب الأربع أركان لكل Structure بعد ما يطبّق عليها زاوية دورانها.
-3. بيعمل COGO Point على كل ركن، ووصفه بالشكل ده: `اسم_الـStructure_الركن`، مثلاً `MH-1_TR`.
+3. بيطلّع **داتا بس**: اسم الـ Structure والركن و X و Y و Z لكل ركن.
+
+> **الكود مش بيعمل أي نقطة في الرسمة.** الـ COGO Points والـ Point Group بتعملهم الـ nodes اللي بعده في الجراف، فالنقط بتطلع مرة واحدة بس.
 
 ---
 
@@ -28,14 +30,14 @@
 | المدخل | الـ Node اللي توصّلها | القيمة |
 |---|---|---|
 | `IN[0]` | String | اسم الـ Network. لو سبته فاضي هيلف على كل الـ networks |
-| `IN[1]` | Boolean | خليه `True` علشان ينفّذ |
+| `IN[1]` | أي حاجة | **مبقاش مستخدم**. سيبه متوصل زي ما هو علشان ترتيب المداخل ما يتغيّرش. قيمته مش فارقة |
 | `IN[2]` | String | منسوب النقاط: `rim` أو `sump` أو `insertion`. لو فاضي هياخد `rim` |
 
-5. وصّل **Watch** node على المخرج علشان تشوف النتيجة.
-6. **بعد ما ينفّذ، رجّع `IN[1]` لـ `False`**، علشان Dynamo مايعيدش التشغيل ويعمل نقط متكررة.
+5. وصّل المخرج على الـ nodes اللي بترتّب الداتا وبتعمل الـ COGO Points.
 
 ## المخرجات
-ليستة فيها لكل نقطة: `[اسم الـ Structure، الركن، X، Y، Z، رقم النقطة]`.
+ليستة فيها لكل نقطة: `[اسم الـ Structure، الركن، X، Y، Z، "-"]`.
+آخر خانة كانت رقم النقطة، وبقت `-` ثابتة لأن الكود مبقاش بيعمل نقط. سيبناها علشان ترتيب الخانات ما يتغيّرش.
 لو حصل خطأ، نص الخطأ بيظهر كامل في الـ Watch node.
 
 ## أسماء الأركان
@@ -82,13 +84,12 @@ from Autodesk.Civil.ApplicationServices import CivilApplication
 ### 2) قراءة المدخلات
 ```python
 network_name = IN[0] if len(IN) > 0 else None
-run = IN[1] if len(IN) > 1 else False
 elev_mode = (IN[2] if len(IN) > 2 and IN[2] else "rim").lower()
 ```
 - `IN` هي ليستة المداخل اللي جاية من الـ node.
 - الشرط `len(IN) > ...` بيمنع الخطأ لو نسيت توصّل مدخل، وساعتها بيستخدم قيمة افتراضية.
 - `.lower()` بتخلي `RIM` و `Rim` و `rim` كلهم نفس الحاجة.
-- `run` هو زرار الأمان. من غيره، Dynamo هيعمل نقط كل ما تغيّر أي حاجة في الجراف.
+- `IN[1]` مبقاش بيتقري، علشان الكود مبقاش بيعمل نقط.
 
 ### 3) مقاس الـ Structure
 ```python
@@ -151,23 +152,19 @@ def get_corners(struct):
 ### 6) التنفيذ الأساسي
 ```python
 def main():
-    if not run:
-        return "Set IN[1] = True to create the COGO points."
-
     adoc = Application.DocumentManager.MdiActiveDocument
     db = adoc.Database
     civdoc = CivilApplication.ActiveDocument
     result = []
 ```
-- لو `run` مش `True` بيطلع رسالة وبيقف، ومش بيعمل أي حاجة.
-- `adoc` هي الرسمة المفتوحة، و `db` قاعدة بياناتها، و `civdoc` هي نفس الرسمة بس من ناحية Civil 3D، ومنها بنوصل للـ networks والـ COGO points.
+- `adoc` هي الرسمة المفتوحة، و `db` قاعدة بياناتها، و `civdoc` هي نفس الرسمة بس من ناحية Civil 3D، ومنها بنوصل للـ networks.
 
 ```python
     with adoc.LockDocument():
         with db.TransactionManager.StartTransaction() as t:
 ```
-- **`LockDocument`**: لازم تقفل الرسمة قبل ما تعدّل فيها من Dynamo.
-- **`Transaction`**: أي فتح أو تعديل لعنصر بيحصل جواها، ومن غير `Commit()` في الآخر مفيش حاجة هتتحفظ.
+- **`LockDocument`**: بيقفل الرسمة وقت القراية.
+- **`Transaction`**: أي فتح لعنصر بيحصل جواها. الكود هنا بيقرا بس، ومش بيعدّل حاجة.
 
 ```python
             for net_id in civdoc.GetPipeNetworkIds():
@@ -187,16 +184,11 @@ def main():
 
 ```python
                     for tag, pt in get_corners(st):
-                        pid = civdoc.CogoPoints.Add(pt, True)
-                        cogo = t.GetObject(pid, OpenMode.ForWrite)
-                        cogo.RawDescription = "{}_{}".format(st.Name, tag)
                         result.append([st.Name, tag,
                                        round(pt.X, 3), round(pt.Y, 3),
-                                       round(pt.Z, 3), cogo.PointNumber])
+                                       round(pt.Z, 3), "-"])
 ```
-- لكل ركن، `CogoPoints.Add(pt, True)` بيعمل COGO Point. الـ `True` معناها ياخد الرقم الجاي تلقائياً من إعدادات الرسمة.
-- بيفتح النقطة للكتابة (`ForWrite`) ويحط لها وصف، مثلاً `MH-1_TR`.
-- بيضيف بيانات النقطة لليستة النتيجة، والإحداثيات مقرّبة لـ ٣ أرقام عشرية.
+بيضيف سطر لكل ركن في ليستة النتيجة، والإحداثيات مقرّبة لـ ٣ أرقام عشرية.
 
 ```python
             t.Commit()
@@ -205,8 +197,8 @@ def main():
         return "No structures found (check the network name)."
     return result
 ```
-- `Commit()` بيحفظ كل النقط في الرسمة.
-- لو مفيش ولا نقطة اتعملت، غالباً اسم الـ Network غلط أو الـ Network فاضية.
+- `Commit()` بيقفل الـ Transaction.
+- لو مفيش ولا ركن طلع، غالباً اسم الـ Network غلط أو الـ Network فاضية.
 
 ### 7) المخرجات ومسك الأخطاء
 ```python
@@ -223,5 +215,6 @@ except Exception as ex:
 
 ## ملاحظات
 - الكود ده للـ **Structures** بتاعة الـ Pipe Network بس. لو الـ Catch متعرّف كـ **Fitting** في Pressure Network، استخدم [`fitting-corners`](../../pressure-networks/fitting-corners/).
-- ماتشغلش الكود مرتين وهو على `True`، علشان هيعمل نقط متكررة.
+- شغّله براحتك أي عدد مرات، مش بيضيف حاجة في الرسمة.
+- النسخة القديمة اللي كانت بتعمل النقط بنفسها محفوظة في تاريخ الـ commits على GitHub.
 - الـ Structure الدايري بتطلع أركانه على المربع اللي حوالين الدايرة (القطر × القطر).

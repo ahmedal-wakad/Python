@@ -1,4 +1,4 @@
-# `fitting-corners` — أركان الـ Pressure Fitting → COGO Points
+# `fitting-corners` — داتا أركان الـ Pressure Fittings
 
 | | |
 |---|---|
@@ -18,11 +18,9 @@
 1. بيقرا الـ Fittings من الـ Pressure Network، أو من اللي تحدده بإيدك في الرسمة.
 2. بياخد منها اللي اسمها فيه الكلمة اللي تكتبها (مثلاً `catch`)، علشان الـ Elbows والـ Tees مايدخلوش في الحساب.
 3. بيحسب الأربع أركان من **المجسم الـ 3D بتاع الـ Fitting نفسه**، حتى لو الـ Fitting مايل.
-4. بيعمل COGO Point على كل ركن، ووصفه بالشكل ده: `اسم_الـFitting_الركن`، مثلاً `CB-1_TR`.
+4. بيطلّع **داتا بس**: اسم الـ Fitting والركن و X و Y و Z لكل ركن.
 
-> **النقط بتتعمل في الرسمة لما `IN[1]` يبقى `True` بس.**
-> لو `IN[1]` بـ `False`، الكود بيعرض جدول بالأركان في الـ Watch كمعاينة، ومفيش أي نقطة بتتعمل.
-> أول سطر في الـ Watch بيقولك انت في أنهي حالة: `PREVIEW ONLY` يعني مفيش نقط اتعملت، و`DONE` يعني النقط اتعملت.
+> **الكود مش بيعمل أي نقطة في الرسمة.** الـ COGO Points والـ Point Group بتعملهم الـ nodes اللي بعده في الجراف، فالنقط بتطلع مرة واحدة بس.
 
 ### ليه مش نفس طريقة `corners-cogo`؟
 الـ Structure ليها خصائص جاهزة: طول وعرض وزاوية دوران، و`corners-cogo` بيحسب منها الأركان.
@@ -36,19 +34,14 @@
 2. ضيف **Python Script** node، واختار المحرك **CPython3**.
 3. افتح ملف [`fitting-corners.txt`](fitting-corners.txt) على GitHub، ودوس **Copy raw file**، والصق الكود جوه الـ node.
 4. كبّر الـ node لحد ما يبقى فيها **٤ مداخل** (بزرار `+`)، ووصّل فيها اللي في الجدول اللي تحت. **لازم الأربعة يبقوا متوصلين**، حتى لو String فاضي.
-5. وصّل **Watch** node على المخرج.
-6. خلي `IN[1]` على `False` ودوس **Run**. دي **معاينة**: أول سطر في الـ Watch هيبقى `PREVIEW ONLY`، وتحته الـ Fittings اللي هتتحسب ومقاس كل واحد وزاويته. **مفيش أي نقطة بتتعمل في الخطوة دي.**
-7. راجع المعاينة: المقاس اللي طالع لكل Catch لازم يبقى نفس مقاسه الحقيقي.
-8. **علشان النقط تتعمل:** خلي `IN[1]` على `True` ودوس **Run**. أول سطر في الـ Watch هيبقى `DONE` وجنبه عدد النقط، والـ COGO Points هتظهر في الرسمة على الأركان.
-9. **رجّع `IN[1]` لـ `False`**، علشان النقط ماتتكررش لو الجراف اشتغل تاني.
-
-> لو عاوز النقط على طول من غير معاينة، ابدأ من الخطوة ٨.
+5. وصّل المخرج على الـ nodes اللي بترتّب الداتا وبتعمل الـ COGO Points. جدول النقط هو **رابع عنصر** في المخرج (index = 3).
+6. دوس **Run**، وراجع المقاس اللي طالع لكل Catch في تقرير الـ Fittings: لازم يبقى نفس مقاسه الحقيقي.
 
 ## المدخلات
 | المدخل | الـ Node اللي توصّلها | القيمة |
 |---|---|---|
 | `IN[0]` | **String** أو **Select Objects** | بيحدد أنهي Fittings. الطريقتين مشروحين تحت |
-| `IN[1]` | Boolean | `True` يعمل الـ COGO Points في الرسمة · `False` معاينة بس من غير نقط |
+| `IN[1]` | أي حاجة | **مبقاش مستخدم**. سيبه متوصل زي ما هو علشان ترتيب المداخل ما يتغيّرش. قيمته مش فارقة |
 | `IN[2]` | String | منسوب النقط: `top` أو `bottom` أو `insertion`. لو فاضي هياخد `top` |
 | `IN[3]` | String | فلتر الاسم، مثلاً `catch`. لو فاضي هياخد كل الـ Fittings |
 
@@ -64,8 +57,8 @@
 ### `IN[3]`: فلتر الاسم
 - الكود بيدوّر على الكلمة في **اسم الـ Fitting** وفي **الـ Part Description** وفي **الـ Part Family Name**.
 - مش مهم الحروف كبيرة ولا صغيرة: `catch` و `Catch` و `CATCH` واحد.
-- لو مش عارف تكتب إيه: سيب الفلتر فاضي وشغّل معاينة، وهتلاقي في آخر سطر الملخص (تاني سطر في الـ Watch) أسماء كل الـ Parts وعدد كل واحد.
-- **لو سبته فاضي وشغّلت على `True`، هيتعمل نقط على الـ Elbows والـ Tees كمان.**
+- لو مش عارف تكتب إيه: سيب الفلتر فاضي ودوس Run، وهتلاقي في آخر سطر الملخص (تاني سطر في الـ Watch) أسماء كل الـ Parts وعدد كل واحد.
+- **لو سبته فاضي، أركان الـ Elbows والـ Tees هتطلع في الداتا كمان.**
 
 ### تشغيله من Dynamo Player
 احفظ الجراف كملف `.dyn`، واعمل كليك يمين على كل Node من المداخل الأربعة واختار **Is Input** (وسمّي كل واحدة باسم واضح بـ **Rename**). بعدها شغّله من **Manage ← Dynamo Player**.
@@ -73,19 +66,15 @@
 ---
 
 ## المخرجات
-**الناتج الأساسي هو الـ COGO Points نفسها في الرسمة** (لما `IN[1]` يبقى `True`). هتلاقيها على الأركان، وفي الـ Prospector تحت **Points**.
+ليستة فيها ٤ حاجات:
 
-اللي بيظهر في الـ Watch مجرد تقرير عن اللي حصل، وهو ليستة فيها ٤ حاجات:
-
-1. **العنوان**، وده أهم سطر:
-   - `DONE - 12 COGO points were created in the drawing.` يعني النقط اتعملت.
-   - `PREVIEW ONLY - no COGO points were created. Set IN[1] = True and run again to create 12 points.` يعني دي معاينة ومفيش نقط اتعملت.
+1. **العنوان**: عدد النقط اللي في الداتا، مثلاً `DATA ONLY - 12 corner points. Nothing was created in the drawing.`
 2. **الملخص** في سطر واحد: عدد الـ Fittings اللي اتحسبت، وعدد اللي فشلت، وأسماء الـ Parts وعدد كل واحد.
 3. **تقرير الـ Fittings**، سطر لكل Fitting: `[الاسم، الـ Part، المقاس، الزاوية، الحالة]`.
    - **المقاس**: طول وعرض المستطيل اللي اتحسب، مثلاً `0.600 x 0.900`. قارنه بمقاس الـ Catch الحقيقي.
    - **الزاوية**: ميل المستطيل عن اتجاه الرسمة بالدرجات، ودايماً بين ‎-45 و ‎+45.
    - **الحالة**: `OK` أو `Failed` وجنبها السبب.
-4. **جدول النقط**، سطر لكل نقطة: `[اسم الـ Fitting، الركن، X، Y، Z، رقم النقطة]`. في المعاينة رقم النقطة بيبقى `-`، وبعد التنفيذ بيبقى رقم الـ COGO Point اللي اتعملت.
+4. **جدول النقط**، سطر لكل نقطة: `[اسم الـ Fitting، الركن، X، Y، Z، "-"]`. آخر خانة كانت رقم النقطة، وبقت `-` ثابتة لأن الكود مبقاش بيعمل نقط.
 
 ## أسماء الأركان
 `BL` تحت شمال · `BR` تحت يمين · `TR` فوق يمين · `TL` فوق شمال.
@@ -112,10 +101,10 @@
 | `OK` | الأركان اتحسبت |
 | `Failed: Get3dBody is not available (needs Civil 3D 2022 or newer)` | نسخة Civil 3D قديمة ومفيهاش الدالة اللي بتجيب المجسم الـ 3D |
 | `Failed: the part has no 3D body` | الـ Part ده مفيهوش مجسم 3D |
-| `Failed: the 3D body is not at the fitting position` | المجسم اللي رجع من Civil 3D مش في مكان الـ Fitting. الكود بيرفض يعمل نقط في مكان غلط. لو طلعتلك، ابعتهالي |
+| `Failed: the 3D body is not at the fitting position` | المجسم اللي رجع من Civil 3D مش في مكان الـ Fitting. الكود بيرفض يطلّع أركان في مكان غلط. لو طلعتلك، ابعتهالي |
 | `Failed: <رسالة تانية>` | Civil 3D رجّع خطأ مع الـ Fitting ده. ابعتلي الرسالة |
 
-الـ Fitting اللي حالته `Failed` مش بيتعمل له نقط، والباقي بيكمّل عادي.
+الـ Fitting اللي حالته `Failed` مش بيطلع له أركان في جدول النقط، والباقي بيكمّل عادي.
 
 ### رسايل بتطلع بدل النتيجة
 | الرسالة | معناها |
@@ -129,10 +118,10 @@
 ---
 
 ## ملاحظات مهمة
-- **المستطيل بيحتوي الموديل كله.** لو الموديل فيه حاجة بارزة عن جسم الـ Catch (وصلة ماسورة طالعة منه، أو إطار غطا أكبر من الجسم)، الأركان هتطلع على حدودها هي. علشان كده راجع المقاس في المعاينة.
+- **المستطيل بيحتوي الموديل كله.** لو الموديل فيه حاجة بارزة عن جسم الـ Catch (وصلة ماسورة طالعة منه، أو إطار غطا أكبر من الجسم)، الأركان هتطلع على حدودها هي. علشان كده راجع المقاس في تقرير الـ Fittings.
 - **الموديل الدايري** بيطلع له مربع حوالين الدايرة، زي `corners-cogo`.
-- **ماتشغلش على `True` مرتين**، علشان هيعمل نقط متكررة.
-- **لو أول سطر `DONE` ومش شايف النقط:** اعمل Zoom Extents، وبص في الـ Prospector تحت **Points**. لو النقط موجودة هناك ومش ظاهرة في الرسمة، يبقى الـ Point Style أو الـ Layer بتاعها مش ظاهر.
+- شغّله براحتك أي عدد مرات، مش بيضيف حاجة في الرسمة.
+- النسخة القديمة اللي كانت بتعمل النقط بنفسها محفوظة في تاريخ الـ commits على GitHub.
 - **الوقت:** الكود بيقيس كل Fitting حوالي ٧٧ مرة علشان يوصل للزاوية. لو عندك مئات الـ Fittings أو الموديل تفاصيله كتير، ممكن ياخد من ثواني لدقيقة.
 
 ---
@@ -168,12 +157,11 @@ from Autodesk.Civil.DatabaseServices import PressureFitting
 ### 2) المدخلات والثوابت
 ```python
 source_in = IN[0] if len(IN) > 0 else ""
-run = IN[1] if len(IN) > 1 else False
 elev_mode = str(IN[2] if len(IN) > 2 and IN[2] else "top").strip().lower()
 name_filter = str(IN[3] if len(IN) > 3 and IN[3] else "").strip().lower()
 ```
 - `source_in`: اسم الـ Network (String)، أو العناصر اللي جاية من Select Objects.
-- `run`: `False` معاينة، و`True` تنفيذ.
+- `IN[1]` مبقاش بيتقري، علشان الكود مبقاش بيعمل نقط.
 - `elev_mode` و `name_filter`: `.strip()` بتشيل المسافات اللي في الأول والآخر، و`.lower()` بتخلي الحروف صغيرة علشان المقارنة ماتفرقش بين `Top` و `top`.
 
 ```python
@@ -516,8 +504,8 @@ def main():
             if problem:
                 return problem
 ```
-- `LockDocument`: قفل الرسمة علشان نقدر نعدّل فيها.
-- `StartTransaction`: أي قراية أو تعديل بيحصل جواها.
+- `LockDocument`: بيقفل الرسمة وقت القراية.
+- `StartTransaction`: أي قراية بتحصل جواها. الكود مش بيعدّل حاجة في الرسمة.
 - لو تجميع الـ Fittings رجّع رسالة مشكلة، بنرجّعها ونقف.
 
 ```python
@@ -544,33 +532,21 @@ def main():
 
 ```python
                 for tag, x, y in shape["corners"]:
-                    number = "-"
-                    if run:
-                        point_id = civdoc.CogoPoints.Add(Point3d(x, y, z), True)
-                        cogo = t.GetObject(point_id, OpenMode.ForWrite)
-                        cogo.RawDescription = "{}_{}".format(name, tag)
-                        number = cogo.PointNumber
-                    points.append([name, tag, round(x, 3), round(y, 3), round(z, 3), number])
+                    points.append([name, tag, round(x, 3), round(y, 3), round(z, 3), "-"])
 
             t.Commit()
 ```
-- لكل ركن: لو `run` بـ `True`، بيعمل COGO Point برقم تلقائي، ويكتب وصفه (مثلاً `CB-1_TR`)، وياخد رقمه.
-- لو `run` بـ `False` (معاينة)، مفيش نقطة بتتعمل، ورقم النقطة بيبقى `-`.
-- النقطة بتتعمل بالإحداثيات الكاملة. التقريب لـ ٣ أرقام عشرية في الجدول بس.
-- `Commit()` بيحفظ النقط في الرسمة.
+- لكل ركن بيضيف سطر في جدول النقط، والإحداثيات مقرّبة لـ ٣ أرقام عشرية.
+- `Commit()` بيقفل الـ Transaction.
 
 ```python
-    if run:
-        headline = "DONE - {} COGO points were created in the drawing.".format(len(points))
-    else:
-        headline = ("PREVIEW ONLY - no COGO points were created. "
-                    "Set IN[1] = True and run again to create {} points.".format(len(points)))
+    headline = "DATA ONLY - {} corner points. Nothing was created in the drawing.".format(len(points))
     summary = "Fittings: {} | Failed: {} | Parts: {}".format(
         len(fittings) - failed, failed,
         ", ".join("{} ({})".format(k, v) for k, v in sorted(parts.items())) or "-")
     return [headline, summary, report, points]
 ```
-- `headline`: أول سطر في الـ Watch. بيقول بوضوح النقط اتعملت (`DONE`) ولا دي معاينة بس (`PREVIEW ONLY`)، ومعاه عدد النقط.
+- `headline`: أول سطر، وفيه عدد النقط اللي في الداتا.
 - `summary`: سطر الملخص.
 - بيرجّع الأربع حاجات: العنوان، والملخص، وتقرير الـ Fittings، وجدول النقط.
 
@@ -582,4 +558,4 @@ except Exception as ex:
     import traceback
     OUT = "Error: {}\n{}".format(ex, traceback.format_exc())
 ```
-لو حصل خطأ عام، نص الخطأ بيظهر كامل في الـ Watch بدل ما الـ node تقفل من غير ما تعرف السبب. وساعتها مفيش أي نقطة بتتحفظ.
+لو حصل خطأ عام، نص الخطأ بيظهر كامل في الـ Watch بدل ما الـ node تقفل من غير ما تعرف السبب.

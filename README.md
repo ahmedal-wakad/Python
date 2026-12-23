@@ -35,9 +35,9 @@ templates/                    ← قوالب جاهزة تبدأ منها أي �
 
 | الاسم المختصر | البرنامج | القسم | الوصف |
 |---|---|---|---|
-| [`corners-cogo`](civil3d/dynamo/pipe-networks/corners-cogo/) | Civil 3D + Dynamo (CPython3) | Pipe Networks | يقرا الـ Structures ويطلع COGO Point على الأربع أركان |
+| [`corners-cogo`](civil3d/dynamo/pipe-networks/corners-cogo/) | Civil 3D + Dynamo (CPython3) | Pipe Networks | يقرا الـ Structures ويطلّع داتا الأربع أركان (الاسم، الركن، X، Y، Z) للـ nodes اللي بعده، من غير ما يعمل نقط في الرسمة |
 | [`swap-structures`](civil3d/dynamo/pipe-networks/swap-structures/) | Civil 3D + Dynamo Player (CPython3) | Pipe Networks | من Dynamo Player: تحدد كذا Structure، وتختار Parts List وبعده Family وبعده Size، فيتغيّروا كلهم مرة واحدة |
-| [`fitting-corners`](civil3d/dynamo/pressure-networks/fitting-corners/) | Civil 3D + Dynamo (CPython3) | Pressure Networks | يطلع COGO Point على الأربع أركان للـ Catches (أو أي موديل) المتعرّفة كـ Fitting في Pressure Network |
+| [`fitting-corners`](civil3d/dynamo/pressure-networks/fitting-corners/) | Civil 3D + Dynamo (CPython3) | Pressure Networks | يطلّع داتا الأربع أركان للـ Catches (أو أي موديل) المتعرّفة كـ Fitting في Pressure Network، من غير ما يعمل نقط في الرسمة |
 | [`clean-gravity`](civil3d/dynamo/pipe-networks/clean-gravity/) | Civil 3D + Dynamo Player (CPython3) | Pipe Networks | يعمل scan ويمسح كل شبكات الـ Gravity الفاضية (مفيهاش Pipes ولا Structures) مرة واحدة |
 | [`clean-pressure`](civil3d/dynamo/pressure-networks/clean-pressure/) | Civil 3D + Dynamo Player (CPython3) | Pressure Networks | يعمل scan ويمسح كل شبكات الضغط الفاضية (مفيهاش Pipes ولا Fittings ولا Appurtenances) مرة واحدة |
 
