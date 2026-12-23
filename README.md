@@ -18,13 +18,20 @@ civil3d/                      ← كل ما يخص Civil 3D
     │   └── clean-gravity/
     │       ├── README.md
     │       └── clean-gravity.txt
-    └── pressure-networks/    ← شبكات الضغط والـ Fittings
-        ├── fitting-corners/
+    ├── pressure-networks/    ← شبكات الضغط والـ Fittings
+    │   ├── fitting-corners/
+    │   │   ├── README.md
+    │   │   └── fitting-corners.txt
+    │   └── clean-pressure/
+    │       ├── README.md
+    │       └── clean-pressure.txt
+    └── labels/               ← ترتيب الـ Labels للوحات
+        ├── labels-plan/
         │   ├── README.md
-        │   └── fitting-corners.txt
-        └── clean-pressure/
+        │   └── labels-plan.txt
+        └── labels-profile/
             ├── README.md
-            └── clean-pressure.txt
+            └── labels-profile.txt
 templates/                    ← قوالب جاهزة تبدأ منها أي كود جديد
 ```
 
@@ -40,6 +47,8 @@ templates/                    ← قوالب جاهزة تبدأ منها أي �
 | [`fitting-corners`](civil3d/dynamo/pressure-networks/fitting-corners/) | Civil 3D + Dynamo (CPython3) | Pressure Networks | يطلّع داتا الأربع أركان للـ Catches (أو أي موديل) المتعرّفة كـ Fitting في Pressure Network، من غير ما يعمل نقط في الرسمة |
 | [`clean-gravity`](civil3d/dynamo/pipe-networks/clean-gravity/) | Civil 3D + Dynamo Player (CPython3) | Pipe Networks | يعمل scan ويمسح كل شبكات الـ Gravity الفاضية (مفيهاش Pipes ولا Structures) مرة واحدة |
 | [`clean-pressure`](civil3d/dynamo/pressure-networks/clean-pressure/) | Civil 3D + Dynamo Player (CPython3) | Pressure Networks | يعمل scan ويمسح كل شبكات الضغط الفاضية (مفيهاش Pipes ولا Fittings ولا Appurtenances) مرة واحدة |
+| [`labels-plan`](civil3d/dynamo/labels/labels-plan/) | Civil 3D + Dynamo Player (CPython3) | Labels | ينظّم الـ Labels المتداخلة في الـ Plan (مواسير، Structures، COGO Points) من غير ما يلمس اللي مش متداخل |
+| [`labels-profile`](civil3d/dynamo/labels/labels-profile/) | Civil 3D + Dynamo Player (CPython3) | Labels | ينظّم الـ Labels المتداخلة في كل الـ Profile Views (أو واحد بالاسم)، وبيفضّل الحركة لفوق وتحت |
 
 ## قواعد إضافة مشروع جديد
 
